@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Ouvrir dans Claude Code</title>
+<style>
+  :root { color-scheme: light dark; --fond: #fff; --texte: #111; --doux: #666; --bouton: #306DD1; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #151515; --texte: #eee; --doux: #aaa; --bouton: #5b8de0; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--fond); color: var(--texte);
+         font: 16px/1.5 -apple-system, system-ui, sans-serif; padding: 0 16px; box-sizing: border-box; }
+  main { max-width: 420px; text-align: center; }
+  a.bouton { display: inline-block; margin: 16px 0; padding: 12px 20px; border-radius: 8px; background: var(--bouton);
+             color: #fff; text-decoration: none; font-weight: 600; }
+  p { color: var(--doux); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titre">Ouvrir dans Claude Code</h1>
+  <a class="bouton" id="ouvrir" href="#" hidden>Ouvrir dans Claude Code</a>
+  <p id="aide">Rien à ouvrir : ce lien est incomplet.</p>
+</main>
+<script>
+  // Relais de la page « Ma journée » : la visionneuse de claude.ai n'ouvre que des liens http(s).
+  // La consigne arrive après le # (jamais envoyée au serveur) et part vers l'app Claude,
+  // qui la place dans la zone de saisie sans l'envoyer.
+  const p = new URLSearchParams(location.hash.slice(1));
+  const dossier = p.get("folder") || "", consigne = p.get("q") || "";
+  history.replaceState(null, "", location.pathname); // retire la consigne de l'historique
+  if (dossier.startsWith("/") && !dossier.includes("..")) {
+    const cible = "claude://code/new?folder=" + encodeURIComponent(dossier) + "&q=" + encodeURIComponent(consigne);
+    const a = document.getElementById("ouvrir");
+    a.href = cible; a.hidden = false;
+    document.getElementById("aide").textContent =
+      "Dossier : " + dossier.split("/").pop() + ". La consigne arrive dans la zone de saisie, sans être envoyée. Tu peux fermer cet onglet ensuite.";
+    location.href = cible;
+  }
+</script>
+</body>
+</html>
