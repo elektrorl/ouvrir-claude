@@ -30,7 +30,18 @@
   const p = new URLSearchParams(location.hash.slice(1));
   const dossier = p.get("folder") || "", consigne = p.get("q") || "";
   history.replaceState(null, "", location.pathname); // retire la consigne de l'historique
-  if (dossier.startsWith("/") && !dossier.includes("..")) {
+  if (p.get("mode") === "rediger") {
+    // « Répondre maintenant » (02/12) : les notes passent au lanceur local assistant://, qui rédige le brouillon.
+    p.delete("mode");
+    const cible = "assistant://rediger?" + p.toString();
+    const a = document.getElementById("ouvrir");
+    document.getElementById("titre").textContent = "Rédiger le brouillon";
+    a.textContent = "Lancer la rédaction"; a.href = cible; a.hidden = false;
+    document.getElementById("aide").textContent =
+      "La rédaction part sur le Mac ; une notification arrive quand le brouillon est dans Brouillons. Cet onglet se ferme seul.";
+    location.href = cible;
+    setTimeout(() => window.close(), 2500);
+  } else if (dossier.startsWith("/") && !dossier.includes("..")) {
     const cible = "claude://code/new?folder=" + encodeURIComponent(dossier) + "&q=" + encodeURIComponent(consigne);
     const a = document.getElementById("ouvrir");
     a.href = cible; a.hidden = false;
