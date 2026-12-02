@@ -15,6 +15,7 @@
   a.bouton { display: inline-block; margin: 16px 0; padding: 12px 20px; border-radius: 8px; background: var(--bouton);
              color: #fff; text-decoration: none; font-weight: 600; }
   p { color: var(--doux); }
+  #consigne { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; border-top: 1px solid var(--doux); padding-top: 12px; }
 </style>
 </head>
 <body>
@@ -22,6 +23,7 @@
   <h1 id="titre">Ouvrir dans Claude Code</h1>
   <a class="bouton" id="ouvrir" href="#" hidden>Ouvrir dans Claude Code</a>
   <p id="aide">Rien à ouvrir : ce lien est incomplet.</p>
+  <p id="consigne" hidden></p>
 </main>
 <script>
   // Relais de la page « Ma journée » : la visionneuse de claude.ai n'ouvre que des liens http(s).
@@ -41,13 +43,14 @@
       "La rédaction part sur le Mac ; une notification arrive quand le brouillon est dans Brouillons. Cet onglet se ferme seul.";
     location.href = cible;
     setTimeout(() => window.close(), 2500);
-  } else if (dossier.startsWith("/") && !dossier.includes("..")) {
+  } else if (/^\/Users\/[^\/]+\/WebDev\//.test(dossier) && !dossier.includes("..")) {
+    // Jamais d'ouverture automatique ici (02/12) : un lien forgé ne doit rien lancer sans un clic, consigne sous les yeux.
     const cible = "claude://code/new?folder=" + encodeURIComponent(dossier) + "&q=" + encodeURIComponent(consigne);
     const a = document.getElementById("ouvrir");
     a.href = cible; a.hidden = false;
     document.getElementById("aide").textContent =
       "Dossier : " + dossier.split("/").pop() + ". La consigne arrive dans la zone de saisie, sans être envoyée. Tu peux fermer cet onglet ensuite.";
-    location.href = cible;
+    const c = document.getElementById("consigne"); c.textContent = consigne.slice(0, 600) + (consigne.length > 600 ? " …" : ""); c.hidden = !consigne;
   }
 </script>
 </body>
